@@ -1,0 +1,10 @@
+{
+  "mcmagic.skill.fireball": "Огненный шар",
+  "mcmagic.skill.frost_nova": "Ледяная новь",
+  "mcmagic.skill.arc_lightning": "Цепная молния",
+  "key.mcmagic.fireball": "Каст огненного шара",
+  "key.mcmagic.frost_nova": "Каст ледяной нови",
+  "key.mcmagic.arc_lightning": "Каст цепной молнии",
+  "key.category.mcmagic.skills": "Навыки McMagic",
+  "key.category.skills": "Навыки McMagic"
+}
