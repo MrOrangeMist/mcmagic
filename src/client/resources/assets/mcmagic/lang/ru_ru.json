@@ -1,0 +1,14 @@
+{
+  "mcmagic.skill.fireball": "Огненный шар",
+  "mcmagic.skill.frost_nova": "Ледяная новь",
+  "mcmagic.skill.arc_lightning": "Цепная молния",
+  "mcmagic.skill.meteor": "Метеорит",
+  "mcmagic.skill.mend": "Исцеление",
+  "key.mcmagic.fireball": "Каст огненного шара",
+  "key.mcmagic.frost_nova": "Каст ледяной нови",
+  "key.mcmagic.arc_lightning": "Каст цепной молнии",
+  "key.mcmagic.meteor": "Каст метеорита",
+  "key.mcmagic.mend": "Каст исцеления",
+  "key.category.mcmagic.skills": "Навыки McMagic",
+  "key.category.skills": "Навыки McMagic"
+}
