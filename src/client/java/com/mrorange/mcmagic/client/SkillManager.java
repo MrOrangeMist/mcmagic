@@ -1,6 +1,7 @@
 package com.mrorange.mcmagic.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mrorange.mcmagic.CooldownTracker;
 import com.mrorange.mcmagic.McMagic;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -13,15 +14,13 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class SkillManager {
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(McMagic.id("skills"));
 
 	private final List<SkillDefinition> skills;
-	private final Map<String, Long> cooldownUntil = new HashMap<>();
+	private final CooldownTracker cooldowns = new CooldownTracker();
 	private final List<MagicEffect> effects = new ArrayList<>();
 
 	public SkillManager() {
@@ -76,7 +75,7 @@ public final class SkillManager {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null || client.level == null) {
 			effects.clear();
-			cooldownUntil.clear();
+			cooldowns.clear();
 			return;
 		}
 		if (client.gui.screen() != null) {
@@ -91,11 +90,11 @@ public final class SkillManager {
 	}
 
 	private void cast(SkillDefinition skill, LocalPlayer player, long now) {
-		if (now < cooldownUntil.getOrDefault(skill.id(), 0L)) {
+		if (cooldowns.remainingNanos(skill.id(), now) > 0) {
 			return;
 		}
 
-		cooldownUntil.put(skill.id(), now + skill.cooldownMillis() * 1_000_000L);
+		cooldowns.start(skill.id(), now, skill.cooldownMillis());
 
 		Vec3 origin = player.getEyePosition();
 		Vec3 target = player.pick(32.0, 1.0F, false).getLocation();
@@ -130,7 +129,7 @@ public final class SkillManager {
 	}
 
 	public long remainingNanos(SkillDefinition skill, long now) {
-		return Math.max(0L, cooldownUntil.getOrDefault(skill.id(), 0L) - now);
+		return cooldowns.remainingNanos(skill.id(), now);
 	}
 
 	public List<SkillDefinition> skills() {
