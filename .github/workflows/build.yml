@@ -22,5 +22,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mcmagic-jar
-          path: build/libs/mcmagic-0.1.0.jar
+          path: build/libs/mcmagic-0.2.0.jar
           if-no-files-found: error

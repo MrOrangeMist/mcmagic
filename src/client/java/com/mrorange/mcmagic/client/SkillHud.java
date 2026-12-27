@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.Locale;
 public final class SkillHud implements HudElement {
 	private static final int SLOT_SIZE = 22;
 	private static final int SLOT_GAP = 2;
+	private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
 	private final SkillManager manager;
 	private ItemStack[] iconStacks;
@@ -40,8 +43,7 @@ public final class SkillHud implements HudElement {
 			}
 		}
 		long now = System.nanoTime();
-		int totalWidth = skills.size() * SLOT_SIZE + (skills.size() - 1) * SLOT_GAP;
-		int startX = (graphics.guiWidth() - totalWidth) / 2;
+		int startX = 12;
 		int y = graphics.guiHeight() - 72;
 
 		for (int i = 0; i < skills.size(); i++) {
@@ -49,9 +51,9 @@ public final class SkillHud implements HudElement {
 			int x = startX + i * (SLOT_SIZE + SLOT_GAP);
 			int border = skill.rarity().color();
 
-			graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xE0101018);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, x - 1, y - 1, SLOT_SIZE + 2, SLOT_SIZE + 2);
 			graphics.item(iconStacks[i], x + 3, y + 3);
-			graphics.outline(x, y, x + SLOT_SIZE, y + SLOT_SIZE, border);
+			graphics.outline(x - 1, y - 1, SLOT_SIZE + 2, SLOT_SIZE + 2, border);
 
 			long remaining = manager.remainingNanos(skill, now);
 			if (remaining > 0) {

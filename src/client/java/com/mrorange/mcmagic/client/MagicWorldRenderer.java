@@ -57,6 +57,8 @@ public final class MagicWorldRenderer {
 			case FIREBALL -> renderFireball(state, pose, consumer);
 			case FROST_NOVA -> renderFrostNova(state, pose, consumer);
 			case ARC_LIGHTNING -> renderArcLightning(state, pose, consumer);
+			case METEOR -> renderMeteor(state, pose, consumer);
+			case MEND -> renderMend(state, pose, consumer);
 		}
 	}
 
@@ -77,14 +79,14 @@ public final class MagicWorldRenderer {
 			billboard(state, pose, consumer, trail, 0.16F * (1.0F - i / 7.0F), fade(effect.color(), trailAlpha));
 		}
 
-		billboard(state, pose, consumer, position, 0.5F, fade(0xFF441100, 0.28F));
-		float pulse = 0.22F + 0.04F * (float) Math.sin(state.seconds() * 18);
+		billboard(state, pose, consumer, position, 0.75F, fade(0xFF441100, 0.38F));
+		float pulse = 0.32F + 0.06F * (float) Math.sin(state.seconds() * 18);
 		billboard(state, pose, consumer, position, pulse, fade(effect.color(), 0.95F));
 
 		for (int i = 0; i < 3; i++) {
 			double angle = state.seconds() * 6 + i * Math.PI * 2 / 3;
 			Vec3 offset = new Vec3(Math.cos(angle) * 0.55, Math.sin(angle * 2) * 0.22, Math.sin(angle) * 0.55);
-			billboard(state, pose, consumer, position.add(offset), 0.11F, fade(0xFFFFD25A, 0.9F));
+			billboard(state, pose, consumer, position.add(offset), 0.16F, fade(0xFFFFD25A, 0.95F));
 		}
 
 		if (state.progress() > 0.55F) {
@@ -94,7 +96,7 @@ public final class MagicWorldRenderer {
 				pose,
 				consumer,
 				effect.target(),
-				0.4F + impact * 2.4F,
+				0.6F + impact * 3.4F,
 				state.seconds() * 2,
 				fade(effect.color(), 1.0F - impact)
 			);
@@ -104,7 +106,7 @@ public final class MagicWorldRenderer {
 	private static void renderFrostNova(RenderState state, PoseStack.Pose pose, VertexConsumer consumer) {
 		MagicEffect effect = state.effect();
 		float alpha = 1.0F - state.progress();
-		float radius = 0.6F + state.progress() * 4.2F;
+		float radius = 0.8F + state.progress() * 5.5F;
 
 		groundRune(state, pose, consumer, effect.origin(), radius, state.seconds() * 1.5, fade(effect.color(), alpha));
 		billboard(
@@ -112,7 +114,7 @@ public final class MagicWorldRenderer {
 			pose,
 			consumer,
 			effect.origin().add(0, 0.6, 0),
-			1.0F + state.progress(),
+			1.5F + state.progress() * 1.5F,
 			fade(effect.color(), 0.16F * alpha)
 		);
 
@@ -124,7 +126,7 @@ public final class MagicWorldRenderer {
 				pose,
 				consumer,
 				effect.origin().add(offset),
-				0.18F + 0.25F * alpha,
+				0.25F + 0.45F * alpha,
 				fade(0xFFBDEFFF, 0.8F * alpha)
 			);
 		}
@@ -152,13 +154,82 @@ public final class MagicWorldRenderer {
 				point = point.add(side.scale(jitter)).add(up.scale(jitterUp));
 			}
 
-			ribbon(state, pose, consumer, previous, point, 0.09F, fade(effect.color(), 0.18F * alpha));
-			ribbon(state, pose, consumer, previous, point, 0.035F, fade(0xFFF4E5FF, 0.9F * alpha));
+			ribbon(state, pose, consumer, previous, point, 0.14F, fade(effect.color(), 0.25F * alpha));
+			ribbon(state, pose, consumer, previous, point, 0.055F, fade(0xFFF4E5FF, 0.95F * alpha));
 			previous = point;
 		}
 
 		billboard(state, pose, consumer, effect.origin(), 0.25F, fade(effect.color(), alpha));
-		groundRune(state, pose, consumer, effect.target(), 0.4F + state.progress() * 1.8F, state.seconds() * 3, fade(effect.color(), alpha));
+		groundRune(state, pose, consumer, effect.target(), 0.6F + state.progress() * 2.6F, state.seconds() * 3, fade(effect.color(), alpha));
+	}
+
+	private static void renderMeteor(RenderState state, PoseStack.Pose pose, VertexConsumer consumer) {
+		MagicEffect effect = state.effect();
+		float movement = Math.min(1.0F, state.progress() * 1.2F);
+		Vec3 start = effect.origin().add(0, 12, 0);
+		Vec3 position = start.lerp(effect.target(), movement);
+
+		for (int i = 8; i >= 1; i--) {
+			float trailMovement = movement - i * 0.035F;
+			if (trailMovement <= 0) {
+				continue;
+			}
+			Vec3 trail = start.lerp(effect.target(), trailMovement);
+			float trailAlpha = 0.45F * (1.0F - i / 9.0F);
+			billboard(state, pose, consumer, trail, 0.35F * (1.0F - i / 9.0F), fade(effect.color(), trailAlpha));
+		}
+
+		billboard(state, pose, consumer, position, 1.1F, fade(0xFF551100, 0.4F));
+		billboard(state, pose, consumer, position, 0.65F, fade(effect.color(), 0.95F));
+
+		for (int i = 0; i < 5; i++) {
+			double angle = state.seconds() * 5 + i * Math.PI * 2 / 5;
+			Vec3 offset = new Vec3(Math.cos(angle), Math.sin(angle * 2) * 0.4, Math.sin(angle));
+			billboard(state, pose, consumer, position.add(offset), 0.18F, fade(0xFFFFB03D, 0.95F));
+		}
+
+		if (state.progress() > 0.45F) {
+			float impact = (state.progress() - 0.45F) / 0.55F;
+			groundRune(
+				state,
+				pose,
+				consumer,
+				effect.target(),
+				1.0F + impact * 4.5F,
+				state.seconds() * 2.5,
+				fade(effect.color(), 1.0F - impact)
+			);
+		}
+	}
+
+	private static void renderMend(RenderState state, PoseStack.Pose pose, VertexConsumer consumer) {
+		MagicEffect effect = state.effect();
+		float alpha = 1.0F - state.progress();
+
+		groundRune(state, pose, consumer, effect.origin(), 1.0F + state.progress() * 2.5F, state.seconds() * 2, fade(effect.color(), alpha));
+		billboard(
+			state,
+			pose,
+			consumer,
+			effect.origin().add(0, 0.8 + state.progress(), 0),
+			1.2F,
+			fade(effect.color(), 0.18F * alpha)
+		);
+
+		for (int i = 0; i < 12; i++) {
+			double angle = i * Math.PI / 6 + state.seconds();
+			double radius = 0.5 + (i % 3) * 0.35;
+			double height = state.progress() * 2.5 + (i % 4) * 0.25;
+			Vec3 offset = new Vec3(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+			billboard(
+				state,
+				pose,
+				consumer,
+				effect.origin().add(offset),
+				0.16F + 0.12F * alpha,
+				fade(0xFFB6FFB6, alpha)
+			);
+		}
 	}
 
 	private static void billboard(RenderState state, PoseStack.Pose pose, VertexConsumer consumer, Vec3 center, float size, int color) {

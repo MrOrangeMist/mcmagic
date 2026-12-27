@@ -3,7 +3,7 @@
   "id": "mcmagic",
   "version": "${version}",
   "name": "McMagic",
-  "description": "Skill HUD, cooldowns and geometric magic effects.",
+  "description": "Skill HUD, server-side magic damage and geometric effects.",
   "authors": [
     "MrOrangeMist"
   ],

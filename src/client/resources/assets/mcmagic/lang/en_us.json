@@ -2,9 +2,13 @@
   "mcmagic.skill.fireball": "Fireball",
   "mcmagic.skill.frost_nova": "Frost Nova",
   "mcmagic.skill.arc_lightning": "Arc Lightning",
+  "mcmagic.skill.meteor": "Meteor",
+  "mcmagic.skill.mend": "Mend",
   "key.mcmagic.fireball": "Cast Fireball",
   "key.mcmagic.frost_nova": "Cast Frost Nova",
   "key.mcmagic.arc_lightning": "Cast Arc Lightning",
+  "key.mcmagic.meteor": "Cast Meteor",
+  "key.mcmagic.mend": "Cast Mend",
   "key.category.mcmagic.skills": "McMagic Skills",
   "key.category.skills": "McMagic Skills"
 }
